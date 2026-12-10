@@ -1,0 +1,32 @@
+name: sign
+on:
+  workflow_dispatch:
+jobs:
+  sign:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show shortcuts cli
+        run: |
+          which shortcuts || ls -l /usr/bin/shortcuts
+          shortcuts --help 2>&1 | head -40 || true
+      - name: Sign shortcuts
+        run: |
+          mkdir -p signed
+          rc=0
+          for f in *.shortcut; do
+            echo "=== $f"
+            if /usr/bin/shortcuts sign --mode anyone --input "$f" --output "signed/$f"; then
+              echo "SIGNED $f"
+            else
+              echo "SIGN_FAILED $f"
+              rc=1
+            fi
+          done
+          ls -l signed
+          exit 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed-shortcuts
+          path: signed/
+          if-no-files-found: warn
