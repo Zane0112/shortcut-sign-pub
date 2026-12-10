@@ -1,0 +1,20 @@
+name: smoke2
+on:
+  workflow_dispatch:
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ubuntu ok
+  latest:
+    runs-on: macos-latest
+    steps:
+      - run: sw_vers; which shortcuts
+  m15:
+    runs-on: macos-15
+    steps:
+      - run: sw_vers; which shortcuts
+  m13:
+    runs-on: macos-13
+    steps:
+      - run: sw_vers; which shortcuts
