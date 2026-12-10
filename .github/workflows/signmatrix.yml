@@ -1,0 +1,33 @@
+name: signmatrix
+on:
+  workflow_dispatch:
+jobs:
+  sign:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-13, macos-14, macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show OS
+        run: sw_vers
+      - name: Sign
+        run: |
+          f=$(ls *.shortcut 2>/dev/null | head -1)
+          echo "file=$f"
+          out="signed_${{ matrix.os }}_$f"
+          if /usr/bin/shortcuts sign --mode anyone --input "$f" --output "$out" 2>&1; then
+            echo "RESULT_OK ${{ matrix.os }}"
+            ls -l "$out"
+          else
+            echo "RESULT_FAIL ${{ matrix.os }}"
+          fi
+          ls -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed-${{ matrix.os }}
+          path: signed_*
+          if-no-files-found: warn
